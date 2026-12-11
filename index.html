@@ -385,7 +385,7 @@ function hbars(id,list,cars){
 }
 
 const UN='Belgilanmagan';
-function sexOf(r){return r.sx||UN}
+function sexOf(r){const x=(r.sx||'').trim();if(!x)return UN;return /^kof\b/i.test(x)?'KOF':'UZKORAM'}
 const SXP=['#0f9fb0','#7a3fb5','#d9822b','#2a9d5c','#c24d86','#5b6ee1','#8a6d3b','#d14b4b','#3b8ea5'];
 const sxc=n=>{if(n===UN)return '#8a94a3';let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return SXP[h%SXP.length]};
 function sexNames(docs){
