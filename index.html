@@ -136,6 +136,7 @@ button.dept.on{background:var(--brand,#262d96);color:#fff;border-color:var(--bra
   <div class="tools">
     <div class="month"><button id="prev" aria-label="Oldingi oy">‹</button><b id="mlabel"></b><button id="next" aria-label="Keyingi oy">›</button></div>
     <button id="reload" title="Ma'lumotni qayta yuklash">Yangilash</button>
+    <button id="dall" class="dept on" title="Hamma sexlar: UZKORAM + KOF (eski sexsiz kunlar ham)">Umumiy</button>
     <button id="dkof" class="dept" title="Faqat KOF sexlari (KOF Bo'yoqlash-3, Kof Quyuv-3, Kof Yig'uv Tsexi)">KOF</button>
     <button id="duz" class="dept" title="Faqat UZKORAM sexlari (KOFdan boshqa barcha sexlar)">UZKORAM</button>
     <button class="primary" id="pick">Hisobot yuklash</button>
@@ -639,8 +640,8 @@ async function loadAll(){
 $('lform').onsubmit=e=>{e.preventDefault();pw=$('lpw').value;try{localStorage.setItem('uk_pw',pw)}catch(x){} loadAll()};
 $('logout').onclick=()=>{pw='';try{localStorage.removeItem('uk_pw')}catch(x){} role=null;days={};targets={};showLogin('');render()};
 $('reload').onclick=loadAll;
-function setDept(v){dept=dept===v?'':v;$('dkof').classList.toggle('on',dept==='KOF');$('duz').classList.toggle('on',dept==='UZKORAM');render()}
-$('dkof').onclick=()=>setDept('KOF');$('duz').onclick=()=>setDept('UZKORAM');
+function setDept(v){dept=dept===v?'':v;$('dall').classList.toggle('on',dept==='');$('dkof').classList.toggle('on',dept==='KOF');$('duz').classList.toggle('on',dept==='UZKORAM');render()}
+$('dall').onclick=()=>setDept('');$('dkof').onclick=()=>setDept('KOF');$('duz').onclick=()=>setDept('UZKORAM');
 setInterval(()=>{const a=document.activeElement;if(role&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))loadAll()},300000);
 
 document.addEventListener('DOMContentLoaded', () => {
