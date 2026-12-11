@@ -122,6 +122,7 @@ button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
 body{margin:0}
 img{max-width:100%}
 html{-webkit-text-size-adjust:100%}
+button.dept.on{background:var(--brand,#262d96);color:#fff;border-color:var(--brand,#262d96)}
 </style>
 </head>
 <body>
@@ -135,6 +136,8 @@ html{-webkit-text-size-adjust:100%}
   <div class="tools">
     <div class="month"><button id="prev" aria-label="Oldingi oy">‹</button><b id="mlabel"></b><button id="next" aria-label="Keyingi oy">›</button></div>
     <button id="reload" title="Ma'lumotni qayta yuklash">Yangilash</button>
+    <button id="dkof" class="dept" title="Faqat KOF sexlari (KOF Bo'yoqlash-3, Kof Quyuv-3, Kof Yig'uv Tsexi)">KOF</button>
+    <button id="duz" class="dept" title="Faqat UZKORAM sexlari (KOFdan boshqa barcha sexlar)">UZKORAM</button>
     <button class="primary" id="pick">Hisobot yuklash</button>
     <button id="logout">Chiqish</button>
     <input type="file" id="file" accept=".xlsx,.xls" multiple hidden>
@@ -324,7 +327,10 @@ function range(){
   const [y,m]=ym.split('-').map(Number);
   return {from:`${ym}-01`,to:`${ym}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`};
 }
-const monthDocs=()=>{const r=range();return Object.values(days).filter(d=>d.date>=r.from&&d.date<=r.to).sort((a,b)=>a.date<b.date?-1:1)};
+let dept='';
+const deptOf=x=>{const t=(x.sx||'').trim();return t?(/^kof\b/i.test(t)?'KOF':'UZKORAM'):''};
+const dview=d=>(d&&dept)?{...d,g:d.g.filter(x=>deptOf(x)===dept),r:d.r.filter(x=>deptOf(x)===dept)}:d;
+const monthDocs=()=>{const r=range();return Object.values(days).filter(d=>d.date>=r.from&&d.date<=r.to).map(dview).sort((a,b)=>a.date<b.date?-1:1)};
 const scope=monthDocs;
 const dmy=d=>d.split('-').reverse().join('.');
 const carsOf=(g,m)=>new Set(g.filter(x=>m==null||x.m===m).map(x=>x.po).filter(Boolean)).size;
@@ -347,7 +353,7 @@ function line(id,series,valFn,dec){
   const rg=range(), dates=[];
   for(let t=new Date(rg.from+'T00:00:00Z'),e=new Date(rg.to+'T00:00:00Z');t<=e&&dates.length<400;t=new Date(t.getTime()+864e5))dates.push(t.toISOString().slice(0,10));
   const n=dates.length, multi=rg.from.slice(0,7)!==rg.to.slice(0,7);
-  const vals=series.map(sr=>dates.map(d=>days[d]?valFn(days[d],sr.key):null));
+  const vals=series.map(sr=>dates.map(d=>days[d]?valFn(dview(days[d]),sr.key):null));
   const keep=series.map((sr,i)=>sr.always||vals[i].some(v=>v));
   const S=series.filter((_,i)=>keep[i]), V=vals.filter((_,i)=>keep[i]);
   const W=Math.max(260,el.clientWidth), H=210, L=38,R=10,T=12,B=24, iw=W-L-R, ih=H-T-B, band=iw/Math.max(n,1);
@@ -368,7 +374,7 @@ function line(id,series,valFn,dec){
   });
   dates.forEach((d,i)=>{s+=`<rect data-d="${d}" data-c="${id}" x="${L+i*band}" y="${T}" width="${band}" height="${ih+B}" fill="transparent" style="cursor:pointer"/>`});
   el.innerHTML=s+'</svg>';
-  el._info=d=>{const doc=days[d];const t=`<b>${dmy(d)}</b>`;
+  el._info=d=>{const doc=dview(days[d]);const t=`<b>${dmy(d)}</b>`;
     if(!doc) return t+'<div>Hisobot yo\'q</div>';
     return t+S.map(sr=>`<div class="r"><span>${esc(sr.name)}</span><span>${f(valFn(doc,sr.key))}</span></div>`).join('')};
 }
@@ -385,7 +391,7 @@ function hbars(id,list,cars){
 }
 
 const UN='Belgilanmagan';
-function sexOf(r){const x=(r.sx||'').trim();if(!x)return UN;return /^kof\b/i.test(x)?'KOF':'UZKORAM'}
+function sexOf(r){return r.sx||UN}
 const SXP=['#0f9fb0','#7a3fb5','#d9822b','#2a9d5c','#c24d86','#5b6ee1','#8a6d3b','#d14b4b','#3b8ea5'];
 const sxc=n=>{if(n===UN)return '#8a94a3';let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return SXP[h%SXP.length]};
 function sexNames(docs){
@@ -633,6 +639,8 @@ async function loadAll(){
 $('lform').onsubmit=e=>{e.preventDefault();pw=$('lpw').value;try{localStorage.setItem('uk_pw',pw)}catch(x){} loadAll()};
 $('logout').onclick=()=>{pw='';try{localStorage.removeItem('uk_pw')}catch(x){} role=null;days={};targets={};showLogin('');render()};
 $('reload').onclick=loadAll;
+function setDept(v){dept=dept===v?'':v;$('dkof').classList.toggle('on',dept==='KOF');$('duz').classList.toggle('on',dept==='UZKORAM');render()}
+$('dkof').onclick=()=>setDept('KOF');$('duz').onclick=()=>setDept('UZKORAM');
 setInterval(()=>{const a=document.activeElement;if(role&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))loadAll()},300000);
 
 document.addEventListener('DOMContentLoaded', () => {
